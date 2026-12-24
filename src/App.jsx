@@ -1,25 +1,34 @@
-import React, { useState } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Home from './components/Home';
-import ContactPage from "./components/Contact";
-import Header from './components/Header';
-import Footer from './components/Footer';
-import GalleryPage from "./components/GalleryPage";
+import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
+import LanguageProvider from "./i18n/LanguageProvider.jsx";
+import { DEFAULT_LANGUAGE, isSupportedLanguage } from "./i18n/languages.js";
+import HomePage from "./pages/HomePage.jsx";
 
-import "./index.css";
+// Sends the visitor to the default (Serbian) page, optionally scrolled to a section.
+function RedirectToLanguage({ hash = "" }) {
+  return <Navigate to={{ pathname: `/${DEFAULT_LANGUAGE}`, hash }} replace />;
+}
 
-export default function App() {
-  const [language, setLanguage] = useState("sr"); 
+function LocalizedSite() {
+  const { lang } = useParams();
+  if (!isSupportedLanguage(lang)) return <RedirectToLanguage />;
 
   return (
-    <Router>
-      <Header language={language} setLanguage={setLanguage} /> 
-      <Routes>   
-      <Route path="/" element={<Home language={language} />}/>  
-      <Route path="/contact" element={<ContactPage language={language} />}/> 
-      <Route path="/gallery" element={<GalleryPage language={language} />} />
-      </Routes>   
-      <Footer language={language}/> 
-    </Router>
+    <LanguageProvider lang={lang}>
+      <HomePage />
+    </LanguageProvider>
   );
-};
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/:lang" element={<LocalizedSite />} />
+        {/* Addresses of the previous version of the site */}
+        <Route path="/gallery" element={<RedirectToLanguage hash="#projects" />} />
+        <Route path="/contact" element={<RedirectToLanguage hash="#contact" />} />
+        <Route path="*" element={<RedirectToLanguage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

@@ -1,219 +1,107 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import content from "../utils/content_lan.js";
-import treeIcon from "../assets/img/tree_icon.png";
-import enFlag from "../assets/img/en_icon.png";  
-import srFlag from "../assets/img/ser_icon.png";
+import { useEffect, useState } from "react";
+import { useLanguage } from "../i18n/context.js";
+import company from "../data/company.js";
+import { NAV_SECTIONS } from "../data/sections.js";
+import Icon from "./Icon.jsx";
+import LanguageSwitcher from "./LanguageSwitcher.jsx";
+import Logo from "./Logo.jsx";
 
-export default function Header({ language, setLanguage }) {
-  const currentContent = content[language];
-  const [isOpen, setIsOpen] = useState(false);
-  const [isNavOpen, setIsNavOpen] = useState(false);
+export default function Header() {
+  const { t } = useLanguage();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  const toggleDropdown = () => setIsOpen(!isOpen);
-  const toggleNav = () => setIsNavOpen(!isNavOpen);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  const handleLanguageChange = (lang) => {
-    setLanguage(lang);
-    setIsOpen(false);
-  };
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event) => event.key === "Escape" && setMenuOpen(false);
+    const onResize = () => window.innerWidth >= 1024 && setMenuOpen(false);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
+  const solid = scrolled || menuOpen;
 
   return (
-    <header className="bg-[#16240F] text-white py-4 px-6 sm:py-6 sm:px-12 shadow-md">
-      <div className="flex justify-between items-center">
-        {/* Logo */}
-        <div className="flex items-center text-lg sm:text-m font-bold text-[#AECA59]">
-          <Link to="/">ZELENILO ORIGINAL 019</Link>
-        </div>
+    <header
+      className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${
+        solid ? "bg-cream/90 shadow-[0_1px_0_rgba(22,36,15,0.08)] backdrop-blur-md" : "bg-cream"
+      }`}
+    >
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-forest-900 focus:px-4 focus:py-2 focus:text-cream"
+      >
+        {t.nav.skip}
+      </a>
 
-        {/* Navigation Links for Larger Screens */}
-        <nav className="hidden sm:flex space-x-8 items-center text-lg">
-          <Link
-            to="/"
-            className="text-[#AECA59] hover:text-[#8CB139] transition-colors duration-200"
-          >
-            {currentContent.headerHome}
-          </Link>
-          <Link
-            to="/gallery"
-            className="text-[#AECA59] hover:text-[#8CB139] transition-colors duration-200"
-          >
-            {currentContent.headerGallery}
-          </Link>
-          <Link
-            to="/contact"
-            className="text-[#AECA59] hover:text-[#8CB139] transition-colors duration-200"
-          >
-            {currentContent.headerContact}
-          </Link>
+      <div className="container-page flex h-[4.5rem] items-center justify-between gap-4">
+        <a href="#top" aria-label={`Zelenilo Original 019 – ${t.nav.home}`} onClick={closeMenu}>
+          <Logo />
+        </a>
+
+        <nav aria-label="Primary" className="hidden lg:block">
+          <ul className="flex items-center gap-9 text-[0.95rem] font-semibold text-forest-900/80">
+            {NAV_SECTIONS.map((id) => (
+              <li key={id}>
+                <a href={`#${id}`} className="transition hover:text-forest-900">
+                  {t.nav[id]}
+                </a>
+              </li>
+            ))}
+          </ul>
         </nav>
 
-        {/* Hamburger Menu for Mobile */}
-        <button
-          className="sm:hidden text-[#AECA59] hover:text-[#8CB139] focus:outline-none"
-          onClick={toggleNav}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={2}
-            stroke="currentColor"
-            className="w-8 h-8"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M3.75 6h16.5M3.75 12h16.5m-16.5 6h16.5"
-            />
-          </svg>
-        </button>
-
-        {/* Language Dropdown for Larger Screens */}
-        <div className="relative hidden sm:block">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageSwitcher />
+          <a href={`tel:${company.phone}`} className="btn-primary hidden !py-2.5 lg:inline-flex">
+            <Icon name="phone" className="h-4 w-4" />
+            {t.nav.call}
+          </a>
           <button
-            onClick={toggleDropdown}
-            className="bg-[#AECA59] text-[#16240F] px-4 py-2 rounded shadow-md focus:outline-none hover:bg-[#8CB139] transition-colors duration-200"
+            type="button"
+            className="icon-btn text-forest-900 hover:bg-forest-900/5 lg:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
+            onClick={() => setMenuOpen((open) => !open)}
           >
-            {language === "en" ? (
-              <>
-                <img src={enFlag} alt="English Flag" className="inline-block w-5 h-5 mr-2" />
-                English
-              </>
-            ) : (
-              <>
-                <img src={srFlag} alt="Serbian Flag" className="inline-block w-5 h-5 mr-2" />
-                Srpski
-              </>
-            )}
+            <Icon name={menuOpen ? "close" : "menu"} className="h-6 w-6" />
           </button>
-          {isOpen && (
-            <ul className="absolute right-0 mt-2 pb-2 bg-[#809A96] text-[#16240F] shadow-md rounded w-40">
-              <li>
-                <button
-                  onClick={() => handleLanguageChange("en")}
-                  className={`block w-full px-4 py-2 text-left ${
-                    language === "en"
-                      ? "bg-[#AECA59] text-white"
-                      : "hover:bg-[#AECA59] hover:text-white"
-                  }`}
-                >
-                  <img
-                    src={enFlag}
-                    alt="English Flag"
-                    className="inline-block w-5 h-5 mr-2"
-                  />
-                  English
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleLanguageChange("sr")}
-                  className={`block w-full px-4 py-2 text-left ${
-                    language === "sr"
-                      ? "bg-[#AECA59] text-white"
-                      : "hover:bg-[#AECA59] hover:text-white"
-                  }`}
-                >
-                  <img
-                    src={srFlag}
-                    alt="Serbian Flag"
-                    className="inline-block w-5 h-5 mr-2"
-                  />
-                  Srpski
-                </button>
-              </li>
-            </ul>
-          )}
         </div>
       </div>
 
-      {/* Navigation Links and Language Selector for Mobile */}
-      {isNavOpen && (
-        <nav className="sm:hidden mt-4">
-          <ul className="space-y-4 text-lg">
-            <li>
-              <Link
-                to="/"
-                className="block text-[#AECA59] hover:text-[#8CB139] transition-colors duration-200"
-                onClick={() => setIsNavOpen(false)}
-              >
-                {currentContent.headerHome}
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/gallery"
-                className="block text-[#AECA59] hover:text-[#8CB139] transition-colors duration-200"
-                onClick={() => setIsNavOpen(false)}
-              >
-                {currentContent.headerGallery}
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/contact"
-                className="block text-[#AECA59] hover:text-[#8CB139] transition-colors duration-200"
-                onClick={() => setIsNavOpen(false)}
-              >
-                {currentContent.headerContact}
-              </Link>
-            </li>
-            <li>
-              <div className="relative">
-                <button
-                  onClick={toggleDropdown}
-                  className="bg-[#AECA59] text-[#16240F] px-4 py-2 rounded shadow-md w-full focus:outline-none hover:bg-[#8CB139] transition-colors duration-200"
+      {menuOpen && (
+        <nav id="mobile-menu" aria-label="Mobile" className="border-t border-forest-900/10 lg:hidden">
+          <ul className="container-page flex flex-col py-3">
+            {NAV_SECTIONS.map((id) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  onClick={closeMenu}
+                  className="flex items-center justify-between border-b border-forest-900/5 py-4 font-display text-2xl text-forest-900"
                 >
-                  {language === "en" ? (
-                    <>
-                      <img
-                        src={enFlag}
-                        alt="English Flag"
-                        className="inline-block w-5 h-5 mr-2"
-                      />
-                      English
-                    </>
-                  ) : (
-                    <>
-                      <img
-                        src={srFlag}
-                        alt="Serbian Flag"
-                        className="inline-block w-5 h-5 mr-2"
-                      />
-                      Srpski
-                    </>
-                  )}
-                </button>
-                {isOpen && (
-                  <ul className="absolute right-0 mt-2 pb-2 bg-[#809A96] text-[#16240F] shadow-md rounded w-full z-50">
-                    <li>
-                      <button
-                        onClick={() => handleLanguageChange("en")}
-                        className={`block w-full px-4 py-2 text-left ${
-                          language === "en"
-                            ? "bg-[#AECA59] text-white"
-                            : "hover:bg-[#AECA59] hover:text-white"
-                        }`}
-                      >
-                        English
-                      </button>
-                    </li>
-                    <li>
-                      <button
-                        onClick={() => handleLanguageChange("sr")}
-                        className={`block w-full px-4 py-2 text-left ${
-                          language === "sr"
-                            ? "bg-[#AECA59] text-white"
-                            : "hover:bg-[#AECA59] hover:text-white"
-                        }`}
-                      >
-                        Srpski
-                      </button>
-                    </li>
-                  </ul>
-                )}
-              </div>
+                  {t.nav[id]}
+                  <Icon name="arrowRight" className="h-5 w-5 text-forest-600" />
+                </a>
+              </li>
+            ))}
+            <li className="pb-3 pt-5">
+              <a href={`tel:${company.phone}`} className="btn-primary w-full">
+                <Icon name="phone" className="h-4 w-4" />
+                {company.phoneDisplay}
+              </a>
             </li>
           </ul>
         </nav>

@@ -1,3 +1,73 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-lime text-forest-900;
+  }
+
+  :focus-visible {
+    outline: 2px solid theme("colors.lime.dark");
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-anchor {
+    @apply scroll-mt-20;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[0.95rem] font-semibold transition duration-200;
+  }
+
+  .btn-primary {
+    @apply btn bg-lime text-forest-900 shadow-sm hover:bg-lime-dark;
+  }
+
+  .btn-dark {
+    @apply btn bg-forest-900 text-cream hover:bg-forest-700;
+  }
+
+  .btn-outline {
+    @apply btn text-forest-900 ring-1 ring-inset ring-forest-900/20 hover:bg-forest-900 hover:text-cream;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-forest-600;
+  }
+
+  .icon-btn {
+    @apply inline-grid h-11 w-11 shrink-0 place-items-center rounded-full transition duration-200;
+  }
+}
+
+/* Drives the slideshow: the slide advances when this animation ends. */
+@keyframes slideshow-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
