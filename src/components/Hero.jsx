@@ -1,26 +1,32 @@
 import { useLanguage } from "../i18n/context.js";
 import company from "../data/company.js";
 import { photoById } from "../data/photos.js";
+import useScrollShift from "../hooks/useScrollShift.js";
 import Icon from "./Icon.jsx";
+import MowingLawn from "./MowingLawn.jsx";
 import Photo from "./Photo.jsx";
 
+// `shift` is how far (in rem) a picture travels while the landing section scrolls away: the large one
+// goes up and the two small ones go down together, so they never run into each other.
+// `zoom` enlarges a photo around `position` when its subject is small.
 const MOSAIC = [
-  { id: "garden-01", className: "col-span-3 row-span-2", position: "50% 60%", priority: true },
-  { id: "garden-05", className: "col-span-2", position: "45% 50%" },
-  { id: "forest-06", className: "col-span-2", position: "50% 45%" },
+  { id: "garden-01", className: "col-span-3 row-span-2", position: "50% 60%", shift: -5, priority: true },
+  { id: "garden-05", className: "col-span-2", position: "45% 50%", shift: 4 },
+  { id: "park-04", className: "col-span-2", position: "55% 47%", shift: 4, zoom: 2 },
 ];
 
 export default function Hero() {
   const { t } = useLanguage();
+  const mosaicRef = useScrollShift();
 
   return (
-    <section id="top" className="relative overflow-hidden">
+    <section id="top" className="relative overflow-clip">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-32 top-24 h-[22rem] w-[22rem] rounded-full bg-lime/25 blur-3xl sm:h-[34rem] sm:w-[34rem] lg:-right-40"
       />
 
-      <div className="container-page relative grid items-center gap-12 pb-16 pt-8 sm:pt-12 lg:grid-cols-12 lg:gap-10 lg:pb-16 lg:pt-14">
+      <div className="container-page relative grid items-center gap-12 pb-20 pt-8 sm:pt-12 lg:grid-cols-12 lg:gap-10 lg:pt-14">
         <div className="lg:col-span-6">
           <p className="eyebrow">
             <Icon name="pin" className="h-4 w-4" />
@@ -54,17 +60,21 @@ export default function Hero() {
         </div>
 
         <div className="relative lg:col-span-6">
-          <div className="grid h-[24rem] grid-cols-5 grid-rows-2 gap-3 sm:h-[32rem] sm:gap-4 lg:h-[38rem]">
-            {MOSAIC.map(({ id, className, position, priority }) => {
+          <div ref={mosaicRef} className="grid h-[24rem] grid-cols-5 grid-rows-2 gap-3 sm:h-[32rem] sm:gap-4 lg:h-[38rem]">
+            {MOSAIC.map(({ id, className, position, shift, zoom = 1, priority }) => {
               const photo = photoById[id];
               return (
-                <div key={id} className={`overflow-hidden rounded-3xl bg-sand ${className}`}>
+                <div
+                  key={id}
+                  className={`overflow-hidden rounded-3xl bg-sand will-change-transform ${className}`}
+                  style={{ transform: `translateY(calc(var(--scroll, 0) * ${shift}rem))` }}
+                >
                   <Photo
                     photo={photo}
-                    sizes={priority ? "(min-width: 1024px) 30vw, 60vw" : "(min-width: 1024px) 20vw, 40vw"}
+                    sizes={priority || zoom > 1 ? "(min-width: 1024px) 30vw, 60vw" : "(min-width: 1024px) 20vw, 40vw"}
                     priority={priority}
                     className="h-full w-full object-cover"
-                    style={{ objectPosition: position }}
+                    style={{ objectPosition: position, transform: `scale(${zoom})`, transformOrigin: position }}
                   />
                 </div>
               );
@@ -86,6 +96,8 @@ export default function Hero() {
           </a>
         </div>
       </div>
+
+      <MowingLawn />
     </section>
   );
 }

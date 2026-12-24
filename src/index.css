@@ -71,3 +71,92 @@
     transform: scaleX(1);
   }
 }
+
+/* Lawn mowing strip on the landing section (MowingLawn.jsx). The three 18s animations must keep the
+   same duration and timing so the grass is cut exactly where the mower is. */
+.mow-pass {
+  animation: mow-pass 18s linear infinite;
+}
+.mow-counter {
+  animation: mow-counter 18s linear infinite;
+}
+.mow-grow {
+  transform-origin: bottom;
+  animation: mow-grow 18s ease-out infinite;
+}
+.mow-wheel {
+  animation: mow-spin 1.4s linear infinite;
+}
+.mow-bounce {
+  animation: mow-bounce 0.35s ease-in-out infinite alternate;
+}
+.mow-clipping {
+  animation: mow-clipping 0.9s ease-out infinite;
+}
+
+/* 135% lets the mower leave the screen completely, even on narrow phones. */
+@keyframes mow-pass {
+  0%,
+  8% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(135%);
+  }
+}
+@keyframes mow-counter {
+  0%,
+  8% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-135%);
+  }
+}
+@keyframes mow-grow {
+  0% {
+    transform: scaleY(0.3);
+  }
+  8%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+@keyframes mow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mow-bounce {
+  to {
+    transform: translateY(-1px);
+  }
+}
+@keyframes mow-clipping {
+  from {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-34px, -26px);
+  }
+}
+
+/* Reduced motion: a still picture of a half-mown lawn. */
+@media (prefers-reduced-motion: reduce) {
+  .mow-pass,
+  .mow-counter,
+  .mow-grow,
+  .mow-wheel,
+  .mow-bounce,
+  .mow-clipping {
+    animation: none;
+  }
+  .mow-pass {
+    transform: translateX(55%);
+  }
+  .mow-counter {
+    transform: translateX(-55%);
+  }
+}
